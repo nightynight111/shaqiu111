@@ -70,7 +70,7 @@ jobs:
 
       - name: Check presale
         env:
-          MOVIE: ${{ inputs.movie }}
+          MOVIE: ${{ inputs.movie || '沙丘' }}
         run: |
           args=(--cinema-id 27885 --once)
           if [ -n "$MOVIE" ]; then args+=(--movie "$MOVIE"); fi
