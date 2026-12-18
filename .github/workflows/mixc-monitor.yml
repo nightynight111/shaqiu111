@@ -28,7 +28,7 @@ jobs:
       - name: Restore state
         uses: actions/cache@v4
         with:
-          path: mixc_presale_monitor/mixc_state.json
+          path: mixc_state.json
           key: mixc-state-${{ github.run_id }}
           restore-keys: |
             mixc-state-
@@ -54,11 +54,11 @@ jobs:
               },
               "webhook": "",
           }
-          with open("mixc_presale_monitor/mixc_config.json", "w", encoding="utf-8") as f:
+          with open("mixc_config.json", "w", encoding="utf-8") as f:
               json.dump(cfg, f, ensure_ascii=False, indent=2)
           EOF
 
       - name: Check presale
         run: |
-          python mixc_presale_monitor/mixc_presale_monitor.py \
+          python mixc_presale_monitor.py \
             --cinema-id 27885 --movie 沙丘 --once
