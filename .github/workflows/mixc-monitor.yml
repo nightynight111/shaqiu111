@@ -1,8 +1,8 @@
-name: MixC presale monitor
+﻿name: MixC presale monitor
 
 on:
   schedule:
-    # 每 5 分钟一次（GitHub cron 为 UTC，最小间隔 5 分钟，偶尔会延迟几分钟）
+    # 姣?5 鍒嗛挓涓€娆★紙GitHub cron 涓?UTC锛屾渶灏忛棿闅?5 鍒嗛挓锛屽伓灏斾細寤惰繜鍑犲垎閽燂級
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
@@ -18,22 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      # 已看过的场次状态放在 cache 里，下次运行恢复，避免重复通知
+      # 宸茬湅杩囩殑鍦烘鐘舵€佹斁鍦?cache 閲岋紝涓嬫杩愯鎭㈠锛岄伩鍏嶉噸澶嶉€氱煡
       - name: Restore state
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: mixc_state.json
           key: mixc-state-${{ github.run_id }}
           restore-keys: |
             mixc-state-
 
-      # 邮箱配置从仓库 Secrets 生成，不把授权码提交进仓库
+      # 閭閰嶇疆浠庝粨搴?Secrets 鐢熸垚锛屼笉鎶婃巿鏉冪爜鎻愪氦杩涗粨搴?
       - name: Write config
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
@@ -61,4 +61,4 @@ jobs:
       - name: Check presale
         run: |
           python mixc_presale_monitor.py \
-            --cinema-id 27885 --movie 沙丘 --once
+            --cinema-id 27885 --movie 娌欎笜 --once
