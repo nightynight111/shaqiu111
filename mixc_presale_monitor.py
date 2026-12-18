@@ -269,6 +269,7 @@ def main():
     ap.add_argument("--once", action="store_true", help="只查一次就退出")
     ap.add_argument("--reset", action="store_true", help="清空已见场次状态，下次运行全部当作新场次")
     ap.add_argument("--no-email", action="store_true", help="本次不发送邮件（仍会打印/提示音）")
+    ap.add_argument("--test-email", action="store_true", help="发一封测试邮件后退出，用于验证通知配置")
     args = ap.parse_args()
 
     if args.reset and os.path.exists(STATE_FILE):
@@ -283,7 +284,7 @@ def main():
             print("id=%-8s %s\n          %s" % (c.get("id"), c.get("nm"), c.get("addr")))
         return
 
-    if not args.cinema_id:
+    if not args.cinema_id and not args.test_email:
         ap.error("需要 --cinema-id（可以先用 --list-cinemas 万象 查）")
 
     config = {}
@@ -292,6 +293,10 @@ def main():
             config = json.load(f)
     if args.no_email:
         config.pop("email", None)
+
+    if args.test_email:
+        send_all(config, "[测试] 影院预售监控通知", "这是一封测试邮件：收到说明通知配置正确。")
+        return
 
     state = load_state()
     print("开始监控影院 %s，每 %d 秒查询一次，Ctrl+C 退出" % (args.cinema_id, args.interval))

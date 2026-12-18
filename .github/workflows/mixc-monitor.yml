@@ -10,6 +10,11 @@ on:
         description: "只看名字包含该关键字的电影（留空=全部）"
         required: false
         default: "沙丘"
+      test_email:
+        description: "额外发送一封测试邮件验证通知"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -70,3 +75,8 @@ jobs:
           args=(--cinema-id 27885 --once)
           if [ -n "$MOVIE" ]; then args+=(--movie "$MOVIE"); fi
           python mixc_presale_monitor.py "${args[@]}"
+
+      # 手动运行时可勾选 test_email：只发一封测试邮件，验证通知链路
+      - name: Send test email
+        if: ${{ inputs.test_email }}
+        run: python mixc_presale_monitor.py --test-email
