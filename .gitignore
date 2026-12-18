@@ -4,3 +4,6 @@ mixc_state.json
 monitor.log
 start_monitor.bat
 __pycache__/
+
+*.backup.json
+*.txt
