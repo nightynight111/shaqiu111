@@ -1,0 +1,64 @@
+name: MixC presale monitor
+
+on:
+  schedule:
+    # 每 5 分钟一次（GitHub cron 为 UTC，最小间隔 5 分钟，偶尔会延迟几分钟）
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mixc-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 已看过的场次状态放在 cache 里，下次运行恢复，避免重复通知
+      - name: Restore state
+        uses: actions/cache@v4
+        with:
+          path: mixc_presale_monitor/mixc_state.json
+          key: mixc-state-${{ github.run_id }}
+          restore-keys: |
+            mixc-state-
+
+      # 邮箱配置从仓库 Secrets 生成，不把授权码提交进仓库
+      - name: Write config
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          user = os.environ["MAIL_USER"]
+          cfg = {
+              "email": {
+                  "enabled": True,
+                  "smtp_host": "smtp.qq.com",
+                  "smtp_port": 465,
+                  "use_ssl": True,
+                  "user": user,
+                  "password": os.environ["MAIL_PASS"],
+                  "to": [user],
+              },
+              "webhook": "",
+          }
+          with open("mixc_presale_monitor/mixc_config.json", "w", encoding="utf-8") as f:
+              json.dump(cfg, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Check presale
+        run: |
+          python mixc_presale_monitor/mixc_presale_monitor.py \
+            --cinema-id 27885 --movie 沙丘 --once

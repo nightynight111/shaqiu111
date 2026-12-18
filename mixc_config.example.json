@@ -1,0 +1,12 @@
+{
+  "email": {
+    "enabled": true,
+    "smtp_host": "smtp.qq.com",
+    "smtp_port": 465,
+    "use_ssl": true,
+    "user": "you@qq.com",
+    "password": "邮箱里生成的授权码，不是登录密码",
+    "to": ["you@qq.com"]
+  },
+  "webhook": ""
+}

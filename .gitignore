@@ -1,0 +1,6 @@
+# 不入库：含邮箱授权码 / 运行状态 / 日志
+mixc_config.json
+mixc_state.json
+monitor.log
+start_monitor.bat
+__pycache__/
