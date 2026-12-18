@@ -2,9 +2,14 @@
 
 on:
   schedule:
-    # 姣?5 鍒嗛挓涓€娆★紙GitHub cron 涓?UTC锛屾渶灏忛棿闅?5 鍒嗛挓锛屽伓灏斾細寤惰繜鍑犲垎閽燂級
+    # 每 5 分钟一次（GitHub cron 用 UTC，最小间隔 5 分钟，偶尔会延迟几分钟）
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      movie:
+        description: "只看名字包含该关键字的电影（留空=全部）"
+        required: false
+        default: "沙丘"
 
 permissions:
   contents: read
@@ -24,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      # 宸茬湅杩囩殑鍦烘鐘舵€佹斁鍦?cache 閲岋紝涓嬫杩愯鎭㈠锛岄伩鍏嶉噸澶嶉€氱煡
+      # 已看过的场次状态放在 cache 里，下次运行恢复，避免重复通知
       - name: Restore state
         uses: actions/cache@v5
         with:
@@ -33,7 +38,7 @@ jobs:
           restore-keys: |
             mixc-state-
 
-      # 閭閰嶇疆浠庝粨搴?Secrets 鐢熸垚锛屼笉鎶婃巿鏉冪爜鎻愪氦杩涗粨搴?
+      # 邮箱配置从仓库 Secrets 生成，不把授权码提交进仓库
       - name: Write config
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
@@ -59,6 +64,9 @@ jobs:
           EOF
 
       - name: Check presale
+        env:
+          MOVIE: ${{ inputs.movie }}
         run: |
-          python mixc_presale_monitor.py \
-            --cinema-id 27885 --movie 娌欎笜 --once
+          args=(--cinema-id 27885 --once)
+          if [ -n "$MOVIE" ]; then args+=(--movie "$MOVIE"); fi
+          python mixc_presale_monitor.py "${args[@]}"
