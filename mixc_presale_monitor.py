@@ -258,7 +258,8 @@ def check_once(args, config, state):
 
     state[key] = {
         "cinema_name": cinema_name,
-        "seen": sorted(flat.keys()),
+        # 合并而不是覆盖：不同 --movie 查询之间不会互相抹掉状态
+        "seen": sorted(seen | set(flat.keys())),
         "updated_at": ts,
     }
     save_state(state)
