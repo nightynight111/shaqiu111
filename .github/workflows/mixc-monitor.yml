@@ -15,6 +15,11 @@ on:
         type: boolean
         required: false
         default: false
+      force:
+        description: "清空已通知状态，本次所有场次都当作新场次（会重新收到已通知过的场次）"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -71,9 +76,11 @@ jobs:
       - name: Check presale
         env:
           MOVIE: ${{ inputs.movie || '沙丘' }}
+          FORCE: ${{ inputs.force }}
         run: |
           args=(--cinema-id 27885 --once)
           if [ -n "$MOVIE" ]; then args+=(--movie "$MOVIE"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--reset); fi
           python mixc_presale_monitor.py "${args[@]}"
 
       # 手动运行时可勾选 test_email：只发一封测试邮件，验证通知链路
