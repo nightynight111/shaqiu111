@@ -191,6 +191,7 @@ def notify_desktop(title, body):
 
 def send_all(config, title, body, cli_email=False):
     print("\n[通知] %s\n%s" % (title, body))
+    failed = []
     email_cfg = config.get("email")
     if email_cfg and (cli_email or email_cfg.get("enabled", True)):
         try:
@@ -198,6 +199,7 @@ def send_all(config, title, body, cli_email=False):
             print("[通知] 邮件已发送 -> %s" % ", ".join(email_cfg["to"]))
         except Exception as e:
             print("[通知] 邮件发送失败: %s" % e)
+            failed.append("email")
     webhook = config.get("webhook")
     if webhook:
         try:
@@ -205,7 +207,12 @@ def send_all(config, title, body, cli_email=False):
             print("[通知] Webhook 已推送")
         except Exception as e:
             print("[通知] Webhook 推送失败: %s" % e)
+            failed.append("webhook")
     notify_desktop(title, body)
+    # 有配置的通知渠道全部失败时让退出码非 0，工作流会标红，便于发现问题
+    configured = [c for c in (email_cfg, webhook) if c]
+    if configured and len(failed) == len(configured):
+        sys.exit(1)
 
 
 # ---------------------------------------------------------------- 状态
